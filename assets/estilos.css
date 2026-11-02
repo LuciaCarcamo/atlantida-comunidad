@@ -315,3 +315,13 @@ a { color: var(--acento-osc); }
   .unirse-pagina__qr { border: 0; }
   .qr { width: 12cm; }
 }
+
+/* ---------- Inicio: todo con un solo fondo rojo clarito ---------- */
+.p-inicio { --fondo-inicio: #EDE2DE; background: var(--fondo-inicio); }
+.p-inicio .cab { background: var(--fondo-inicio); }
+.p-inicio .fila, .p-inicio .fila--secretaria { --banda: var(--fondo-inicio); --acento: #8A4B48; --acento-osc: #6F3B38; --suave: var(--fondo-inicio); }
+/* Menú y secretaría en crema casi blanco, para distinguirlos del resto */
+.p-inicio .cab { background: #FAF7F2; }
+.p-inicio .fila--secretaria { --banda: #FAF7F2; --suave: #FAF7F2; }
+/* Línea burdeos suave entre iglesia e iglesia */
+.p-inicio .fila + .fila { border-top: 1px solid #D6BEB8; }
