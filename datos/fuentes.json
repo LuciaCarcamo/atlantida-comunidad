@@ -1,9 +1,9 @@
 {
   "_ayuda": "Pegá acá los links CSV de cada pestaña (Archivo > Compartir > Publicar en la web > elegir la pestaña > formato CSV). Si un link está vacío o falla, la web usa la copia de datos/respaldo.",
-  "iglesias": "",
-  "horarios": "",
-  "grupos": "",
-  "avisos": "",
-  "secretaria": "",
+  "iglesias": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOl9zLeyKJAFUiVYL-RSFLzKsIaBE69HHMVRF3BghJFr_s5_aVQOhCsOUZcinhJ5KWgNVfq4mUP8Bg/pub?gid=0&single=true&output=csv",
+  "horarios": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOl9zLeyKJAFUiVYL-RSFLzKsIaBE69HHMVRF3BghJFr_s5_aVQOhCsOUZcinhJ5KWgNVfq4mUP8Bg/pub?gid=1119671859&single=true&output=csv",
+  "grupos": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOl9zLeyKJAFUiVYL-RSFLzKsIaBE69HHMVRF3BghJFr_s5_aVQOhCsOUZcinhJ5KWgNVfq4mUP8Bg/pub?gid=761504273&single=true&output=csv",
+  "avisos": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOl9zLeyKJAFUiVYL-RSFLzKsIaBE69HHMVRF3BghJFr_s5_aVQOhCsOUZcinhJ5KWgNVfq4mUP8Bg/pub?gid=1164251525&single=true&output=csv",
+  "secretaria": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOl9zLeyKJAFUiVYL-RSFLzKsIaBE69HHMVRF3BghJFr_s5_aVQOhCsOUZcinhJ5KWgNVfq4mUP8Bg/pub?gid=394120853&single=true&output=csv",
   "config": ""
 }
