@@ -325,3 +325,19 @@ a { color: var(--acento-osc); }
 .p-inicio .fila--secretaria { --banda: #FAF7F2; --suave: #FAF7F2; }
 /* Línea burdeos suave entre iglesia e iglesia */
 .p-inicio .fila + .fila { border-top: 1px solid #D6BEB8; }
+
+/* ---------- Sumate a nuestra comunidad (QR del grupo de WhatsApp de cada iglesia) ---------- */
+.seccion--sumate { background: var(--suave); border-block: 1px solid var(--linea); }
+.sumate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; }
+.sumate__texto { flex: 1 1 18rem; max-width: 34rem; }
+.sumate__texto h2 { margin-bottom: .5rem; }
+.sumate__texto p { margin: 0 0 .75rem; }
+.sumate__ayuda { font-size: .95rem; opacity: .85; }
+.sumate__texto .btn { margin-top: .25rem; }
+.sumate__qr { margin: 0; background: #fff; border: 1px solid var(--linea); border-radius: 1rem; padding: 1rem 1rem .75rem; text-align: center; }
+.sumate__qr .qr { width: min(13rem, 62vw); margin-inline: auto; }
+.sumate__qr figcaption { margin-top: .5rem; font-size: .9rem; font-weight: 600; color: var(--acento-osc); }
+@media print {
+  .seccion--sumate { background: none; border: 0; }
+  .sumate__texto .btn { display: none; }
+}

@@ -116,8 +116,21 @@ if (config.whatsapp_comunidad) {
   })).replace('<svg ', '<svg class="qr" role="img" aria-label="Código QR para unirse a la comunidad de WhatsApp" ');
 }
 
+// QR de cada iglesia: se arma solo a partir del link de su grupo de WhatsApp (columna whatsapp_iglesia).
+// Las iglesias sin link propio no muestran el bloque "Sumate a nuestra comunidad".
+const qrIglesia = {};
+for (const ig of iglesias) {
+  if (!ig.whatsapp) continue;
+  if (!/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(ig.whatsapp)) {
+    advertencias.push(`Iglesia ${ig.cod}: el link de WhatsApp "${ig.whatsapp}" no parece un link de grupo (debería empezar con https://chat.whatsapp.com/). Se usa igual.`);
+  }
+  qrIglesia[ig.cod] = (await QRCode.toString(ig.whatsapp, {
+    type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#2B2322', light: '#FFFFFF' },
+  })).replace('<svg ', `<svg class="qr" role="img" aria-label="Código QR del grupo de WhatsApp de ${ig.nombre.replace(/"/g, '')}" `);
+}
+
 const ctx = {
-  config, iglesias, horarios, horariosNoVencidos, grupos, avisos, secretaria, coordenadas, fotoSecretaria, fechaHoy, hoyIso, fotoDe, qrSvg,
+  config, iglesias, horarios, horariosNoVencidos, grupos, avisos, secretaria, coordenadas, fotoSecretaria, fechaHoy, hoyIso, fotoDe, qrSvg, qrIglesia,
   actualizado: `${dos(ahora.d)}/${dos(ahora.m)}/${ahora.y} ${dos(ahora.hh)}:${dos(ahora.mm)}`,
 };
 
@@ -154,6 +167,7 @@ console.log(`Sitio armado en dist/ para el ${ctx.actualizado} (hoy = ${hoyIso})`
 console.log(`  Iglesias: ${iglesias.length} (${origen(hIglesias)}), horarios: ${horarios.length} (${origen(hHorarios)}), grupos: ${grupos.length} (${origen(hGrupos)}), avisos: ${avisos.length} de ${avisosTodos.length} (${origen(hAvisos)}), secretaría: ${secretaria.length} (${origen(hSecretaria)})`);
 console.log(`  Mapas: ${Object.keys(coordenadas).length} de ${iglesias.filter((i) => i.maps).length}.`);
 console.log(`  Fotos: ${iglesias.filter((i) => fotoDe(i)).length} de ${iglesias.length}. WhatsApp de la comunidad: ${config.whatsapp_comunidad ? 'sí' : 'no cargado'}.`);
+console.log(`  Grupos de WhatsApp por iglesia: ${Object.keys(qrIglesia).length} de ${iglesias.length}${Object.keys(qrIglesia).length ? ` (${Object.keys(qrIglesia).join(', ')})` : ''}.`);
 if (advertencias.length) {
   console.log(`\nAdvertencias (${advertencias.length}):`);
   for (const a of advertencias) console.log(`  - ${a}`);
