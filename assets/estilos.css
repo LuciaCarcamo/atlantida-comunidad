@@ -341,3 +341,25 @@ a { color: var(--acento-osc); }
   .seccion--sumate { background: none; border: 0; }
   .sumate__texto .btn { display: none; }
 }
+
+/* ---------- Palabra del día ---------- */
+.cont--lectura { max-width: 44rem; }
+.palabra__fecha { margin: 0; font-weight: 600; color: var(--acento-osc); }
+.palabra__liturgia { margin: .15rem 0 1.25rem; font: 600 1.2rem/1.35 var(--f-titulo); }
+.lecturas { display: grid; gap: .75rem; }
+.lectura { background: var(--papel); border: 1px solid var(--linea); border-radius: .75rem; }
+.lectura > summary { list-style: none; cursor: pointer; padding: .9rem 2.75rem .9rem 1.1rem; min-height: 3rem; position: relative; display: flex; flex-direction: column; gap: .15rem; }
+.lectura > summary::-webkit-details-marker { display: none; }
+.lectura > summary::after { content: ""; position: absolute; right: 1.2rem; top: 1.35rem; width: .5rem; height: .5rem; border-right: 2px solid var(--acento); border-bottom: 2px solid var(--acento); transform: rotate(45deg); }
+.lectura[open] > summary::after { transform: rotate(-135deg); top: 1.6rem; }
+.lectura__nombre { font: 700 1.2rem/1.25 var(--f-titulo); color: var(--acento-osc); }
+.lectura__ref { font-size: .95rem; color: var(--tinta-2, #5A4F4C); }
+.lectura__texto { padding: 0 1.1rem 1rem; border-top: 1px solid var(--linea); }
+.lectura__texto p { margin: .9rem 0 0; font-size: 1.08rem; line-height: 1.7; }
+.lectura--gsp { border-color: var(--acento); }
+.palabra__fuente { margin: 1.5rem 0 0; font-size: .9rem; color: var(--tinta-2, #5A4F4C); }
+.palabra__fuente a { color: inherit; }
+@media print {
+  .lectura { border: 0; }
+  .lectura > summary::after { display: none; }
+}

@@ -13,7 +13,8 @@ import {
 import { resolverMapas } from './lib/mapas.mjs';
 import { partesEnZona, fechaMasDias, isoDeFecha } from './lib/fechas.mjs';
 import { medidasImagen, formaFoto } from './lib/imagen.mjs';
-import { paginaInicio, paginaMisas, paginaCaminos, paginaIglesia, paginaUnirse } from './lib/plantillas.mjs';
+import { paginaInicio, paginaMisas, paginaCaminos, paginaIglesia, paginaUnirse, paginaPalabra } from './lib/plantillas.mjs';
+import { leerPalabra } from './lib/palabra.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(RAIZ, 'dist');
@@ -129,7 +130,16 @@ for (const ig of iglesias) {
   })).replace('<svg ', `<svg class="qr" role="img" aria-label="Código QR del grupo de WhatsApp de ${ig.nombre.replace(/"/g, '')}" `);
 }
 
+// Palabra del día (Evangelizo): hoy y mañana, para que después de medianoche ya estén las del nuevo día.
+// Si no se pueden leer las de hoy, no se publica la sección ni aparece en el menú.
+const [palabraHoy, palabraManana] = await Promise.all([
+  leerPalabra(hoyIso, { avisos: advertencias }),
+  leerPalabra(isoDeFecha(fechaMasDias(ahora, 1)), { avisos: [] }),
+]);
+const palabra = palabraHoy ? [palabraHoy, palabraManana].filter(Boolean) : null;
+
 const ctx = {
+  palabra,
   config, iglesias, horarios, horariosNoVencidos, grupos, avisos, secretaria, coordenadas, fotoSecretaria, fechaHoy, hoyIso, fotoDe, qrSvg, qrIglesia,
   actualizado: `${dos(ahora.d)}/${dos(ahora.m)}/${ahora.y} ${dos(ahora.hh)}:${dos(ahora.mm)}`,
 };
@@ -152,12 +162,13 @@ await escribir('misas/index.html', paginaMisas(ctx));
 await escribir('caminos-de-fe/index.html', paginaCaminos(ctx));
 for (const ig of iglesias) await escribir(`iglesias/${ig.cod}/index.html`, paginaIglesia(ctx, ig));
 if (config.whatsapp_comunidad) await escribir('unirse/index.html', paginaUnirse(ctx));
+if (palabra) await escribir('palabra-del-dia/index.html', paginaPalabra(ctx));
 await escribir('.nojekyll', '');
 
 const url = (config.url_sitio || '').replace(/\/+$/, '');
 await escribir('robots.txt', `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`);
 if (url) {
-  const rutas = ['', 'misas/', 'caminos-de-fe/', ...iglesias.map((i) => `iglesias/${i.cod}/`), ...(config.whatsapp_comunidad ? ['unirse/'] : [])];
+  const rutas = ['', 'misas/', 'caminos-de-fe/', ...iglesias.map((i) => `iglesias/${i.cod}/`), ...(config.whatsapp_comunidad ? ['unirse/'] : []), ...(palabra ? ['palabra-del-dia/'] : [])];
   await escribir('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutas.map((r) => `  <url><loc>${url}/${r}</loc></url>`).join('\n')}\n</urlset>\n`);
 }
 
@@ -167,6 +178,7 @@ console.log(`Sitio armado en dist/ para el ${ctx.actualizado} (hoy = ${hoyIso})`
 console.log(`  Iglesias: ${iglesias.length} (${origen(hIglesias)}), horarios: ${horarios.length} (${origen(hHorarios)}), grupos: ${grupos.length} (${origen(hGrupos)}), avisos: ${avisos.length} de ${avisosTodos.length} (${origen(hAvisos)}), secretaría: ${secretaria.length} (${origen(hSecretaria)})`);
 console.log(`  Mapas: ${Object.keys(coordenadas).length} de ${iglesias.filter((i) => i.maps).length}.`);
 console.log(`  Fotos: ${iglesias.filter((i) => fotoDe(i)).length} de ${iglesias.length}. WhatsApp de la comunidad: ${config.whatsapp_comunidad ? 'sí' : 'no cargado'}.`);
+console.log(`  Palabra del día: ${palabra ? `sí (${palabra.map((p) => p.iso).join(' y ')})` : 'no se pudo leer, no se publica'}.`);
 console.log(`  Grupos de WhatsApp por iglesia: ${Object.keys(qrIglesia).length} de ${iglesias.length}${Object.keys(qrIglesia).length ? ` (${Object.keys(qrIglesia).join(', ')})` : ''}.`);
 if (advertencias.length) {
   console.log(`\nAdvertencias (${advertencias.length}):`);

@@ -104,6 +104,18 @@ function montarProximas(ahora) {
   });
 }
 
+/* ---------- Palabra del día: mostrar las lecturas del día de hoy ---------- */
+function elegirPalabra(ahora) {
+  const bloques = [...document.querySelectorAll('[data-palabra]')];
+  if (!bloques.length) return;
+  const hoy = isoDeFecha(fechaMasDias(ahora, 0));
+  const deHoy = bloques.find((b) => b.dataset.palabra === hoy);
+  // Si el sitio quedó desactualizado y no están las de hoy, no se muestran lecturas de otro día
+  bloques.forEach((b) => { b.hidden = b !== deHoy; });
+  const vacio = document.querySelector('[data-palabra-vacia]');
+  if (vacio) vacio.hidden = Boolean(deHoy);
+}
+
 /* ---------- Compartir por WhatsApp ---------- */
 function activarCompartir() {
   document.querySelectorAll('a[data-compartir]').forEach((a) => {
@@ -176,6 +188,7 @@ try {
   filtrarAvisos(ahora);
   montarTablero(ahora);
   montarProximas(ahora);
+  elegirPalabra(ahora);
 } catch (e) {
   console.error('No se pudo actualizar la página con la fecha de hoy:', e);
 }
