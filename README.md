@@ -42,7 +42,7 @@ Cada pestaña es una hoja. Se leen estos nombres de columna (en minúsculas, sin
 | Iglesias | `cod_iglesia`, `nombre_iglesia` | `localidad_iglesia`, `ubicacion_maps` (link de Google Maps), `desc_iglesia` (texto sobre la iglesia), `color_iglesia` (`burdeos` o `salvia`; si no, se alternan), `foto_iglesia`, `whatsapp_iglesia`, y si hace falta `direccion_iglesia`, `telefono_iglesia` |
 | Horarios_misas | `cod_iglesia`, `dia_misa`, `horario_misa` | `actividad_misa` (Misa, Rosario, etc.), `desde_vigencia_misa`, `hasta_vigencia_misa` |
 | Grupos | `cod_iglesia`, `grupo` | `dia_grupo`, `h_desde_grupo`, `h_hasta_grupo`, `desc_grupo`, `desde_vigencia_grupo`, `hasta_vigencia_grupo` |
-| Avisos | `desc_aviso` | `cod_iglesia` (vacío o `todas` = general), `titulo_aviso`, `fec_desde_aviso`, `fec_hasta_aviso` |
+| Avisos | `desc_aviso` | `cod_iglesia` (vacío o `todas` = general), `titulo_aviso`, `fec_desde_aviso`, `fec_hasta_aviso`, `nombre_imagen_aviso` |
 | Secretaria | `direccion_secretaria` | `telefono_secretaria`, `horario_secretaria`, `desde_vigencia_secretaria`, `hasta_vigencia_secretaria` |
 | Config (opcional) | `clave`, `valor` | claves: `nombre_sitio`, `descripcion_sitio`, `url_sitio`, `whatsapp_comunidad`, `telefono_general`, `secretaria_localidad` |
 
@@ -79,6 +79,19 @@ Poné las fotos en `assets/img/iglesias/` con el mismo nombre que `cod_iglesia`:
 Para reemplazarlas por las definitivas, usá el mismo nombre. Conviene que midan unos 1600 px de ancho y pesen
 menos de 300 KB. Las iglesias sin foto muestran un dibujo provisorio.
 
+## Imágenes de los avisos
+
+En la pestaña Avisos, la columna `nombre_imagen_aviso` lleva el nombre del archivo con su extensión (por ejemplo
+`aviso-2.jpeg`). Al armar el sitio se busca ese archivo en la carpeta de Google Drive de `carpeta_imagenes_avisos`
+(en `datos/config.json`, o como fila en la pestaña Config), se baja y se publica junto al aviso. También se puede
+poner directamente el link de un archivo de Drive.
+
+- La carpeta (y sus archivos) tiene que estar compartida como **Cualquier persona con el enlace · Lector**.
+- No importan mayúsculas, tildes ni espacios en el nombre. Formatos: JPG, PNG o WebP. Conviene menos de 600 KB.
+- Si no se encuentra la imagen, el aviso se publica igual, sin imagen, y el armado lo avisa.
+- Solo se publican las imágenes de avisos vigentes.
+- Si preferís no usar Drive para alguna, poné el archivo en `assets/img/avisos/` con el mismo nombre: tiene prioridad.
+
 ## Comunidad de WhatsApp
 
 Pegá el link de invitación en `datos/config.json` (`whatsapp_comunidad`), o como fila `whatsapp_comunidad` en
@@ -105,7 +118,7 @@ Cuando el sitio ya tenga dirección definitiva, completá `url_sitio` en `datos/
 
 ```
 build.mjs            arma dist/
-lib/                 fechas.mjs (reglas y próxima misa), datos.mjs (lectura de la planilla), mapas.mjs, plantillas.mjs (HTML)
+lib/                 fechas.mjs (reglas y próxima misa), datos.mjs (lectura de la planilla), mapas.mjs, imagenesAvisos.mjs, plantillas.mjs (HTML)
 assets/              estilos.css, js/app.js, fonts/, img/iglesias/, favicon.svg
 datos/               config.json, fuentes.json, respaldo/*.json (copia de los datos)
 test/                pruebas de la lógica de fechas

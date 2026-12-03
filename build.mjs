@@ -15,6 +15,7 @@ import { partesEnZona, fechaMasDias, isoDeFecha } from './lib/fechas.mjs';
 import { medidasImagen, formaFoto } from './lib/imagen.mjs';
 import { paginaInicio, paginaMisas, paginaCaminos, paginaIglesia, paginaUnirse, paginaPalabra } from './lib/plantillas.mjs';
 import { leerPalabra } from './lib/palabra.mjs';
+import { resolverImagenesAvisos } from './lib/imagenesAvisos.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(RAIZ, 'dist');
@@ -66,6 +67,12 @@ const hoyIso = isoDeFecha(fechaHoy);
 const noVencido = (x) => !x.hasta || x.hasta >= hoyIso;
 const avisos = avisosTodos.filter(noVencido);
 const horariosNoVencidos = horarios.filter(noVencido);
+// Imágenes de los avisos (columna nombre_imagen_aviso): se bajan de la carpeta de Drive de carpeta_imagenes_avisos
+const resImagenes = await resolverImagenesAvisos(avisos, {
+  carpeta: config.carpeta_imagenes_avisos,
+  dirLocal: path.join(RAIZ, 'assets/img/avisos'),
+  advertencias,
+});
 const secretaria = secretariaTodas.filter((s) => (!s.desde || s.desde <= hoyIso) && noVencido(s));
 
 // Mapas: coordenadas sacadas de los links de Google Maps (si no se puede, solo "Cómo llegar")
@@ -150,6 +157,10 @@ await mkdir(path.join(DIST, 'js'), { recursive: true });
 await cp(path.join(RAIZ, 'assets'), DIST, { recursive: true });
 await cp(path.join(RAIZ, 'lib/fechas.mjs'), path.join(DIST, 'js/fechas.js'));
 await rm(path.join(DIST, 'img/iglesias/.gitkeep'), { force: true });
+await rm(path.join(DIST, 'img/avisos'), { recursive: true, force: true }); // solo se publican las de avisos vigentes
+const imagenesAvisos = [...new Set(avisos.map((a) => a.imagen).filter(Boolean))];
+if (imagenesAvisos.length) await mkdir(path.join(DIST, 'img/avisos'), { recursive: true });
+for (const im of imagenesAvisos) await writeFile(path.join(DIST, 'img/avisos', im.archivo), im.datos);
 
 const escribir = async (ruta, texto) => {
   const destino = path.join(DIST, ruta);
@@ -178,6 +189,7 @@ console.log(`Sitio armado en dist/ para el ${ctx.actualizado} (hoy = ${hoyIso})`
 console.log(`  Iglesias: ${iglesias.length} (${origen(hIglesias)}), horarios: ${horarios.length} (${origen(hHorarios)}), grupos: ${grupos.length} (${origen(hGrupos)}), avisos: ${avisos.length} de ${avisosTodos.length} (${origen(hAvisos)}), secretaría: ${secretaria.length} (${origen(hSecretaria)})`);
 console.log(`  Mapas: ${Object.keys(coordenadas).length} de ${iglesias.filter((i) => i.maps).length}.`);
 console.log(`  Fotos: ${iglesias.filter((i) => fotoDe(i)).length} de ${iglesias.length}. WhatsApp de la comunidad: ${config.whatsapp_comunidad ? 'sí' : 'no cargado'}.`);
+console.log(`  Imágenes de avisos: ${avisos.filter((a) => a.imagen).length} de ${avisos.filter((a) => a.nombreImagen).length} (${resImagenes.bajadas} de Drive, ${resImagenes.locales} de assets/img/avisos).`);
 console.log(`  Palabra del día: ${palabra ? `sí (${palabra.map((p) => p.iso).join(' y ')})` : 'no se pudo leer, no se publica'}.`);
 console.log(`  Grupos de WhatsApp por iglesia: ${Object.keys(qrIglesia).length} de ${iglesias.length}${Object.keys(qrIglesia).length ? ` (${Object.keys(qrIglesia).join(', ')})` : ''}.`);
 if (advertencias.length) {
