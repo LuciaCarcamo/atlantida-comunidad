@@ -138,9 +138,9 @@ for (const ig of iglesias) {
   })).replace('<svg ', `<svg class="qr" role="img" aria-label="Código QR del grupo de WhatsApp de ${ig.nombre.replace(/"/g, '')}" `);
 }
 
-// Palabra del día (Evangelizo): hoy y mañana, para que después de medianoche ya estén las del nuevo día.
+// Palabra del día (citas de Vatican News; el salmo, de Evangelizo): hoy y mañana, para que después de medianoche ya estén las del nuevo día.
 // Si no se pueden leer las de hoy, no se publica la sección ni aparece en el menú.
-// El texto de cada lectura sale de la Biblia Latinoamericana (de Evangelizo solo se toman las citas).
+// El texto de cada lectura sale de la Biblia Latinoamericana (de las fuentes solo se toman las citas).
 const biblia = await cargarBiblia({ avisos: advertencias });
 const [palabraHoy, palabraManana] = await Promise.all([
   leerPalabra(hoyIso, { avisos: advertencias, biblia }),

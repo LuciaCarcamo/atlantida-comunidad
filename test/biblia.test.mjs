@@ -62,3 +62,11 @@ test('cifrar y descifrar', () => {
   assert.equal(descifrar(c, 'una clave larga'), '{"a":1}');
   assert.throws(() => descifrar(c, 'otra clave'), /contraseña/);
 });
+
+test('citas como las escribe Vatican News', () => {
+  assert.deepEqual(parsearCita('Génesis 15, 1-6; 21, 1-3').tramos.map((t) => [t.desde.cap, t.desde.vers, t.hasta.cap, t.hasta.vers]), [[15, 1, 15, 6], [21, 1, 21, 3]]);
+  assert.deepEqual(parsearCita('1 Juan 1, 5–2, 2').tramos.map((t) => [t.desde.cap, t.desde.vers, t.hasta.cap, t.hasta.vers]), [[1, 5, 2, 2]]);
+  assert.equal(parsearCita('1 Juan 1, 5–2, 2').libro, '1Jn');
+  assert.equal(parsearCita('Isaίas 61, 1-2. 10-11').libro, 'Is');
+  assert.equal(parsearCita('Eclesiástico (Sirácide) 48, 1-4. 9-11').libro, 'Sir');
+});

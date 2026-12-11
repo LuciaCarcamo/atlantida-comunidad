@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aTexto, respuestaInvalida, leerPalabra, quitarPie } from '../lib/palabra.mjs';
+import { aTexto, respuestaInvalida, leerPalabra, quitarPie, leerPaginaVaticano, esCita } from '../lib/palabra.mjs';
 
 const respuesta = (texto, ok = true) => ({ ok, status: ok ? 200 : 500, text: async () => texto });
 
@@ -13,10 +13,11 @@ const biblia = {
 };
 
 /** Simula el Reader de Evangelizo. `citas` = cita por clave (FR, PS, SR, GSP); falta = vacío */
-function falsoEvangelizo(citas, { titulo = 'Primer Domingo de Adviento', textoSalmo = 'R. Dichoso el que confía en el Señor.<br>Verso' } = {}) {
+function falsoEvangelizo(citas, { titulo = 'Primer Domingo de Adviento', textoSalmo = 'R. Dichoso el que confía en el Señor.<br>Verso', vaticano = null } = {}) {
   const pedidos = [];
   const fetchFn = async (url) => {
     const u = new URL(url);
+    if (u.hostname.includes('vaticannews')) return vaticano ? vaticano(u) : respuesta('No encontrado', false);
     pedidos.push(u.search);
     const type = u.searchParams.get('type');
     const c = u.searchParams.get('content');
@@ -69,7 +70,7 @@ test('si una cita no está en la Biblia, esa lectura queda con error y las demá
   const p = await leerPalabra('2026-11-30', { fetchFn, biblia, avisos });
   assert.equal(p.lecturas[0].error, true);
   assert.equal(p.lecturas[2].error, false);
-  assert.match(avisos[0], /no se encontró/);
+  assert.ok(avisos.some((a) => /no se encontró/.test(a)));
 });
 
 test('si falta la cita del Evangelio no se muestra nada', async () => {
@@ -79,11 +80,106 @@ test('si falta la cita del Evangelio no se muestra nada', async () => {
   assert.match(avisos[0], /no se publica/);
 });
 
-test('si Evangelizo no responde no se muestra nada', async () => {
+test('si no responden ni el Vaticano ni Evangelizo no se muestra nada', async () => {
   const avisos = [];
   const fetchFn = async () => { throw new Error('sin conexión'); };
   assert.equal(await leerPalabra('2026-11-29', { fetchFn, avisos, biblia }), null);
   assert.equal(avisos.length, 1);
+  assert.match(avisos[0], /Vatican News.*Evangelizo.*no se publica/);
+});
+
+test('si el Vaticano no responde se usan las citas de Evangelizo y queda un aviso', async () => {
+  const avisos = [];
+  const { fetchFn } = falsoEvangelizo(SEMANA);
+  const p = await leerPalabra('2026-11-30', { fetchFn, biblia, avisos });
+  assert.equal(p.fuente, 'evangelizo');
+  assert.ok(avisos.some((a) => /Vatican News.*Se usan las citas de Evangelizo/.test(a)));
+});
+
+/* ---------- Vatican News ---------- */
+
+/** Página de Vatican News de prueba, con la misma forma que la real */
+function paginaVaticano({ fecha = '30/11/2026', liturgia = 'Lunes de la primera semana de Adviento', lectura, evangelio }) {
+  const seccion = (titulo, cuerpo) => `<section class="section section--evidence section--isStatic"><div class="section__head"><h2>${titulo}</h2></div><div class="section__wrapper"><div class="section__content">${cuerpo}</div></div></section>`;
+  return `<html><body><div class="dateSelector"><input id="dataFilter" type="text"> Fecha<span id="dataFilter-text">${fecha}</span></div>
+<div class="indicazioneLiturgica"> <span>${liturgia}</span> </div>
+${seccion('Lectura del Día', lectura)}
+${seccion('Evangelio del Día', evangelio)}
+${seccion('Las palabras de los Papas', '<p>Comentario 1, 2-3 que no es una cita.</p><p>Mateo 5, 1-3</p>')}</body></html>`;
+}
+
+const VAT_SEMANA = paginaVaticano({
+  lectura: '<p>Lectura del libro de Isa&iacute;as<br /> Isaίas 48, 17-18</p> <p>As&iacute; dice el Se&ntilde;or, 1 vez.<br /> Otro rengl&oacute;n.</p>',
+  evangelio: '<p>Mateo 11, 16-17</p> <p>En aquel tiempo, dijo Jes&uacute;s.</p>',
+});
+
+const VAT_DOMINGO = paginaVaticano({
+  fecha: '29/11/2026',
+  liturgia: 'Primer Domingo de Adviento',
+  lectura: '<p>Primera lectura</p> <p>Lectura del libro de Isa&iacute;as&nbsp;</p> <p>Isaías 48, 17-18</p> <p>Texto.</p> <p>Segunda lectura</p> <p>Filipenses 4, 4</p> <p>Hermanos: texto.</p>',
+  evangelio: '<p>Lectura del santo evangelio seg&uacute;n san Mateo&nbsp;</p> <p>Mateo 11, 16-17</p> <p>Texto.</p>',
+});
+
+test('esCita reconoce las citas del Vaticano y no los renglones de texto', () => {
+  assert.equal(esCita('Isaías 61, 1-2. 10-11'), true);
+  assert.equal(esCita('Isaίas 9, 1-3. 5-6'), true);
+  assert.equal(esCita('1 Tesalonicenses 5, 16-24'), true);
+  assert.equal(esCita('Eclesiástico (Sirácide) 48, 1-4. 9-11'), true);
+  assert.equal(esCita('1 Juan 3, 1-2'), true);
+  assert.equal(esCita('Primera lectura'), false);
+  assert.equal(esCita('Lectura del libro de Isaías'), false);
+  assert.equal(esCita('Hermanos: vivan siempre alegres, 2 veces.'), false);
+});
+
+test('leerPaginaVaticano saca el día litúrgico y las citas', () => {
+  assert.deepEqual(leerPaginaVaticano(VAT_SEMANA, '2026-11-30'), {
+    titulo: 'Lunes de la primera semana de Adviento',
+    citas: { FR: 'Isaías 48, 17-18', SR: '', GSP: 'Mateo 11, 16-17' },
+  });
+  assert.deepEqual(leerPaginaVaticano(VAT_DOMINGO, '2026-11-29').citas, { FR: 'Isaías 48, 17-18', SR: 'Filipenses 4, 4', GSP: 'Mateo 11, 16-17' });
+});
+
+test('leerPaginaVaticano rechaza la página de otro día o sin Evangelio', () => {
+  assert.throws(() => leerPaginaVaticano(VAT_SEMANA, '2026-12-01'), /30\/11\/2026/);
+  assert.throws(() => leerPaginaVaticano(paginaVaticano({ lectura: '<p>Isaías 48, 17-18</p>', evangelio: '<p>Texto</p>' }), '2026-11-30'), /Evangelio/);
+});
+
+test('con el Vaticano: citas y día del Vaticano, salmo de Evangelizo, texto de la Biblia', async () => {
+  const avisos = [];
+  const { fetchFn, pedidos } = falsoEvangelizo(SEMANA, { titulo: 'Otro título', vaticano: () => respuesta(VAT_SEMANA) });
+  const p = await leerPalabra('2026-11-30', { fetchFn, biblia, avisos });
+  assert.equal(p.fuente, 'vaticano');
+  assert.equal(p.titulo, 'Lunes de la primera semana de Adviento');
+  assert.deepEqual(p.lecturas.map((l) => l.referencia), ['Isaías 48, 17-18', 'Salmo 1(2),1-2.', 'Mateo 11, 16-17']);
+  assert.equal(p.lecturas[0].texto, 'Así dice Yavé. Si hubieras estado atento.');
+  assert.equal(p.lecturas[1].respuesta, 'Dichoso el que confía en el Señor.');
+  assert.ok(p.lecturas.every((l) => !l.error));
+  assert.deepEqual(avisos, []);
+  // De Evangelizo solo se pide la primera lectura (para comparar) y el salmo
+  assert.ok(pedidos.every((q) => /content=(FR|PS)/.test(q)));
+});
+
+test('domingo con el Vaticano: incluye la segunda lectura', async () => {
+  const { fetchFn } = falsoEvangelizo({ ...SEMANA, SR: 'Carta a los Filipenses 4,4.' }, { vaticano: () => respuesta(VAT_DOMINGO) });
+  const p = await leerPalabra('2026-11-29', { fetchFn, biblia });
+  assert.deepEqual(p.lecturas.map((l) => l.clave), ['FR', 'PS', 'SR', 'GSP']);
+  assert.equal(p.lecturas[2].texto, 'Alégrense siempre en el Señor.');
+});
+
+test('si la primera lectura de Evangelizo no coincide con la del Vaticano, no se muestra el salmo', async () => {
+  const avisos = [];
+  const { fetchFn } = falsoEvangelizo({ ...SEMANA, FR: 'Libro de Isaías 9,1-3.' }, { vaticano: () => respuesta(VAT_SEMANA) });
+  const p = await leerPalabra('2026-11-30', { fetchFn, biblia, avisos });
+  assert.deepEqual(p.lecturas.map((l) => l.clave), ['FR', 'GSP']);
+  assert.match(avisos[0], /No se muestra el salmo/);
+});
+
+test('si Evangelizo no responde pero el Vaticano sí, se muestran las lecturas sin salmo', async () => {
+  const avisos = [];
+  const fetchFn = async (url) => (url.includes('vaticannews') ? respuesta(VAT_SEMANA) : Promise.reject(new Error('sin conexión')));
+  const p = await leerPalabra('2026-11-30', { fetchFn, biblia, avisos });
+  assert.deepEqual(p.lecturas.map((l) => l.clave), ['FR', 'GSP']);
+  assert.deepEqual(avisos, []);
 });
 
 test('se quita el pie de Evangelizo', () => {

@@ -131,8 +131,11 @@ Tipografías: Lora e Inter (licencia OFL, incluidas en `assets/fonts/`).
 
 ## Palabra del día y Biblia Latinoamericana
 
-De Evangelizo.org se toman solo las citas de las lecturas y la respuesta del salmo. El texto sale de la
-Biblia Latinoamericana, que va **cifrada** en `datos/biblia.cifrada` (el repo es público).
+Las citas de las lecturas (primera, segunda y Evangelio) y el nombre del día salen de **Vatican News**
+(`vaticannews.va/es/evangelio-de-hoy/AAAA/MM/DD.html`). Vatican News no publica el salmo: la cita y la respuesta
+del salmo salen de Evangelizo.org, y solo se muestran si la primera lectura de Evangelizo coincide con la del
+Vaticano. Si Vatican News no responde, se usan las citas de Evangelizo para todo (y el armado deja un aviso).
+El texto sale de la Biblia Latinoamericana, que va **cifrada** en `datos/biblia.cifrada` (el repo es público).
 
 - La copia sin cifrar está fuera del repo, en `../biblia.json`. Con ella se arma el sitio en la Mac.
 - Para regenerar el archivo cifrado: `npm run cifrar-biblia` (pide la contraseña).
