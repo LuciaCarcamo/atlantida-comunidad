@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aTexto, respuestaInvalida, leerPalabra } from '../lib/palabra.mjs';
+import { aTexto, respuestaInvalida, leerPalabra, quitarPie } from '../lib/palabra.mjs';
 
 const respuesta = (texto, ok = true) => ({ ok, status: ok ? 200 : 500, text: async () => texto });
 
@@ -57,4 +57,12 @@ test('si Evangelizo no responde no se muestra nada', async () => {
   const fetchFn = async () => { throw new Error('sin conexión'); };
   assert.equal(await leerPalabra('2026-11-29', { fetchFn, avisos }), null);
   assert.equal(avisos.length, 1);
+});
+
+test('se quita el pie de Evangelizo de todas las lecturas', async () => {
+  const pie = '<br /><br />Extraído de la Biblia: Libro del Pueblo de Dios.<br />Para recibir cada mañana el Evangelio por correo electrónico, registrarse: evangeliodeldia.org';
+  const { fetchFn } = falsoEvangelizo({ FR: 'Lectura uno' + pie, PS: 'Salmo' + pie, SR: 'Segunda' + pie, GSP: 'Evangelio' + pie });
+  const p = await leerPalabra('2026-11-29', { fetchFn });
+  assert.deepEqual(p.lecturas.map((l) => l.texto), ['Lectura uno', 'Salmo', 'Segunda', 'Evangelio']);
+  assert.equal(quitarPie('Texto\n\nExtraido de la Biblia: Libro del Pueblo de Dios.'), 'Texto');
 });
