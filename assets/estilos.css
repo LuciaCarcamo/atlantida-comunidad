@@ -360,6 +360,9 @@ a { color: var(--acento-osc); }
 .lectura__texto { padding: 0 1.1rem 1rem; border-top: 1px solid var(--linea); }
 .lectura__texto p { margin: .9rem 0 0; font-size: 1.08rem; line-height: 1.7; }
 .lectura--gsp { border-color: var(--acento); }
+.lectura__respuesta { font-weight: 600; color: var(--acento-osc); }
+.lectura__cierre { text-align: right; font-style: italic; color: var(--acento-osc); }
+.lectura__error { color: var(--tinta-2, #5A4F4C); }
 .palabra__fuente { margin: 1.5rem 0 0; font-size: .9rem; color: var(--tinta-2, #5A4F4C); }
 .palabra__fuente a { color: inherit; }
 @media print {

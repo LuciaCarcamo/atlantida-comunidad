@@ -15,6 +15,7 @@ import { partesEnZona, fechaMasDias, isoDeFecha } from './lib/fechas.mjs';
 import { medidasImagen, formaFoto } from './lib/imagen.mjs';
 import { paginaInicio, paginaMisas, paginaCaminos, paginaIglesia, paginaUnirse, paginaPalabra } from './lib/plantillas.mjs';
 import { leerPalabra } from './lib/palabra.mjs';
+import { cargarBiblia } from './lib/biblia.mjs';
 import { resolverImagenesAvisos } from './lib/imagenesAvisos.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
@@ -139,9 +140,11 @@ for (const ig of iglesias) {
 
 // Palabra del día (Evangelizo): hoy y mañana, para que después de medianoche ya estén las del nuevo día.
 // Si no se pueden leer las de hoy, no se publica la sección ni aparece en el menú.
+// El texto de cada lectura sale de la Biblia Latinoamericana (de Evangelizo solo se toman las citas).
+const biblia = await cargarBiblia({ avisos: advertencias });
 const [palabraHoy, palabraManana] = await Promise.all([
-  leerPalabra(hoyIso, { avisos: advertencias }),
-  leerPalabra(isoDeFecha(fechaMasDias(ahora, 1)), { avisos: [] }),
+  leerPalabra(hoyIso, { avisos: advertencias, biblia }),
+  leerPalabra(isoDeFecha(fechaMasDias(ahora, 1)), { avisos: [], biblia }),
 ]);
 const palabra = palabraHoy ? [palabraHoy, palabraManana].filter(Boolean) : null;
 

@@ -128,3 +128,13 @@ test/                pruebas de la lógica de fechas
 Para refrescar la copia de respaldo con lo que hay hoy en Google: `npm run actualizar-respaldo`.
 
 Tipografías: Lora e Inter (licencia OFL, incluidas en `assets/fonts/`).
+
+## Palabra del día y Biblia Latinoamericana
+
+De Evangelizo.org se toman solo las citas de las lecturas y la respuesta del salmo. El texto sale de la
+Biblia Latinoamericana, que va **cifrada** en `datos/biblia.cifrada` (el repo es público).
+
+- La copia sin cifrar está fuera del repo, en `../biblia.json`. Con ella se arma el sitio en la Mac.
+- Para regenerar el archivo cifrado: `npm run cifrar-biblia` (pide la contraseña).
+- En GitHub la contraseña va como secreto del repo: *Settings → Secrets and variables → Actions*, nombre `BIBLIA_CLAVE`.
+- Si una cita no se encuentra en la Biblia, esa lectura muestra "Ocurrió un error." y el armado deja un aviso.

@@ -9,7 +9,8 @@
     "build": "node build.mjs",
     "actualizar-respaldo": "node build.mjs --actualizar-respaldo",
     "test": "node --test \"test/*.test.mjs\"",
-    "vista": "node servir.mjs"
+    "vista": "node servir.mjs",
+    "cifrar-biblia": "node cifrar-biblia.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
