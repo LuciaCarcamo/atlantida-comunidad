@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aTexto, respuestaInvalida, leerPalabra, quitarPie, leerPaginaVaticano, esCita } from '../lib/palabra.mjs';
+import { aTexto, respuestaInvalida, leerPalabra, quitarPie, leerPaginaVaticano, esCita, respuestaDeDatos } from '../lib/palabra.mjs';
 
 const respuesta = (texto, ok = true) => ({ ok, status: ok ? 200 : 500, text: async () => texto });
 
@@ -13,11 +13,12 @@ const biblia = {
 };
 
 /** Simula el Reader de Evangelizo. `citas` = cita por clave (FR, PS, SR, GSP); falta = vacío */
-function falsoEvangelizo(citas, { titulo = 'Primer Domingo de Adviento', textoSalmo = 'R. Dichoso el que confía en el Señor.<br>Verso', vaticano = null } = {}) {
+function falsoEvangelizo(citas, { titulo = 'Primer Domingo de Adviento', textoSalmo = 'R. Dichoso el que confía en el Señor.<br>Verso', vaticano = null, estribillo = null } = {}) {
   const pedidos = [];
   const fetchFn = async (url) => {
     const u = new URL(url);
     if (u.hostname.includes('vaticannews')) return vaticano ? vaticano(u) : respuesta('No encontrado', false);
+    if (u.hostname.includes('publication.evangelizo')) return estribillo ? respuesta(JSON.stringify({ data: { readings: [{ type: 'psalm', chorus: estribillo, reference_displayed: '1(2),1-2.' }] } })) : respuesta('', false);
     pedidos.push(u.search);
     const type = u.searchParams.get('type');
     const c = u.searchParams.get('content');
@@ -186,4 +187,27 @@ test('se quita el pie de Evangelizo', () => {
   const pie = '\n\nExtraído de la Biblia: Libro del Pueblo de Dios.\nPara recibir cada mañana el Evangelio por correo electrónico, registrarse: evangeliodeldia.org';
   assert.equal(quitarPie('Texto' + pie), 'Texto');
   assert.equal(quitarPie('Texto\n\nExtraido de la Biblia: Libro del Pueblo de Dios.'), 'Texto');
+});
+
+/* ---------- Respuesta del salmo ---------- */
+
+test('respuestaDeDatos toma el "chorus" del salmo de esa cita', () => {
+  const datos = { data: { readings: [
+    { type: 'reading', chorus: null },
+    { type: 'psalm', chorus: 'Muéstranos, Señor, tu misericordia, y danos tu salvación.', reference_displayed: '85(84),9ab-10.11-12.13-14.' },
+  ] } };
+  assert.equal(respuestaDeDatos(datos, 'Salmo 85(84),9ab-10.11-12.13-14.'), 'Muéstranos, Señor, tu misericordia, y danos tu salvación.');
+  const navidad = { data: { readings: [
+    { type: 'psalm', chorus: 'Hoy nos ha nacido un Salvador.', reference_displayed: '96(95),1-2a.2b-3.11-12.13.' },
+    { type: 'psalm', chorus: 'Hoy brilla una luz sobre nosotros.', reference_displayed: '97(96),1.6.11-12.' },
+  ] } };
+  assert.equal(respuestaDeDatos(navidad, 'Salmo 97(96),1.6.11-12.'), 'Hoy brilla una luz sobre nosotros.');
+  assert.equal(respuestaDeDatos({ data: { readings: [] } }, 'Salmo 1'), '');
+  assert.equal(respuestaDeDatos({ data: { readings: [{ type: 'psalm', chorus: 'R. Aleluya.' }] } }), 'Aleluya.');
+});
+
+test('la respuesta del salmo sale de los datos del día de Evangelizo', async () => {
+  const { fetchFn } = falsoEvangelizo(SEMANA, { textoSalmo: 'Verso sin respuesta', estribillo: 'Dichoso el que medita la Ley.', vaticano: () => respuesta(VAT_SEMANA) });
+  const p = await leerPalabra('2026-11-30', { fetchFn, biblia });
+  assert.equal(p.lecturas[1].respuesta, 'Dichoso el que medita la Ley.');
 });
